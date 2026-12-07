@@ -1,0 +1,23 @@
+คอลัมน์,สูตรทำความสะอาดข้อมูล,ทำอะไร,,,,,,
+A month,"=ARRAYFORMULA(IF(raw_import!B2:B="""","""",VALUE(raw_import!B2:B)))",แปลงเดือนเป็นตัวเลข,,,,,,
+B date,"=ARRAYFORMULA(IF(A2:A="""","""",DATE(VALUE(raw_import!A2:A)-543,A2:A,1)))",สร้างวันที่จากปี พ.ศ. และเดือน,,,,,,
+C hs8,"=ARRAYFORMULA(IF(raw_import!C2:C="""","""",TRIM(raw_import!C2:C)))",ตัดช่องว่างหน้ารหัสพิกัด,,,,,,
+D chapter,"=ARRAYFORMULA(IF(C2:C="""","""",LEFT(C2:C,2)))",ดึงหมวด 2 หลัก,,,,,,
+E stat_code,"=ARRAYFORMULA(IF(raw_import!D2:D="""","""",TRIM(raw_import!D2:D)))",ตัดช่องว่างรหัสสถิติ,,,,,,
+F unit,"=ARRAYFORMULA(IF(raw_import!E2:E="""","""",TRIM(raw_import!E2:E)))",ตัดช่องว่างหน่วย,,,,,,
+G product_th,"=ARRAYFORMULA(IF(raw_import!F2:F="""","""",TRIM(raw_import!F2:F)))",ตัดช่องว่างชื่อสินค้า,,,,,,
+H qty,"=ARRAYFORMULA(IF(raw_import!H2:H="""","""",VALUE(raw_import!H2:H)))",แปลงปริมาณเป็นตัวเลข,,,,,,
+I value_baht,"=ARRAYFORMULA(IF(raw_import!I2:I="""","""",VALUE(raw_import!I2:I)))",แปลงมูลค่าเป็นตัวเลข,,,,,,
+J transport_code,"=ARRAYFORMULA(IF(raw_import!J2:J="""","""",VALUE(raw_import!J2:J)))",แปลงรหัสขนส่งเป็นตัวเลข,,,,,,
+K key,"=ARRAYFORMULA(IF(A2:A="""","""",A2:A&""|""&C2:C&""|""&E2:E&""|""&J2:J&""|""&F2:F))",คีย์ตรวจซ้ำ,,,,,,
+,,,,,,,,
+ลำดับ,รายการ,ตรวจอย่างไร,พบอะไร,ตัดสินใจ,จำนวนแถว,ผลหลังแก้,วันที่ทำ,สูตรตรวจ
+1,จำนวนแถวหลังนำเข้า,COUNTA,"250,895 แถว",ตรงกับไฟล์ต้นฉบับ,"250,895",ตรง,12-1-2569,"={COUNTA(raw_import!C2:C250896),COUNTA(clean_import!C2:C250896)}"
+2,ยอดรวมมูลค่า,SUM คอลัมน์ I,"8,540,762,662,559 บาท",ใช้เป็นยอดอ้างอิง,-,ตรง,12-1-2569,"={SUM(raw_import!I2:I250896),SUM(clean_import!I2:I250896)}"
+3,ช่องว่างหน้ารหัสพิกัดและรหัสสถิติ,"ดูค่าดิบ, LEN",มีช่องว่างนำหน้าทุกแถว ทำให้หมวดนับได้ 10 แทน 96,TRIM,"250,895",หมวด = 96,12-1-2569,"={SUMPRODUCT(--(((LEN(raw_import!C2:C250896)<>LEN(TRIM(raw_import!C2:C250896)))+(LEN(raw_import!D2:D250896)<>LEN(TRIM(raw_import!D2:D250896))))>0)),SUMPRODUCT(--(((LEN(clean_import!C2:C250896)<>LEN(TRIM(clean_import!C2:C250896)))+(LEN(clean_import!E2:E250896)<>LEN(TRIM(clean_import!E2:E250896))))>0));COUNTUNIQUE(ARRAYFORMULA(LEFT(raw_import!C2:C250896,2))),COUNTUNIQUE(clean_import!D2:D250896)}"
+4,ช่องว่างในชื่อสินค้าไทย,เทียบ LEN กับ LEN(TRIM()),"10,392 แถว",TRIM,"10,392",เหลือ 0 แถว,12-1-2569,"={SUMPRODUCT(--(LEN(raw_import!F2:F250896)<>LEN(TRIM(raw_import!F2:F250896)))),SUMPRODUCT(--(LEN(clean_import!G2:G250896)<>LEN(TRIM(clean_import!G2:G250896))))}"
+5,ปีเป็น พ.ศ. ไม่มีวันที่จริง,ดูโครงข้อมูล,มีแค่ปีกับเลขเดือน,"สร้างวันที่ด้วย DATE(ปี-543,เดือน,1)","250,895",ช่วงวันที่ ม.ค.-ธ.ค. 2564 ครบ 12 เดือน,12-1-2569,"={MIN(ARRAYFORMULA(VALUE(raw_import!A2:A250896))),YEAR(MIN(clean_import!B2:B250896))+543;MAX(ARRAYFORMULA(VALUE(raw_import!A2:A250896))),YEAR(MAX(clean_import!B2:B250896))+543;COUNTUNIQUE(raw_import!B2:B250896),COUNTUNIQUE(clean_import!A2:A250896)}"
+6,คีย์ซ้ำ (เดือน+พิกัด+รหัสสถิติ+ขนส่ง+หน่วย),QUERY นับคีย์ซ้ำ,41 แถวเมื่อไม่รวมหน่วย ตัวอย่างที่ดูต่างกันที่หน่วย,รวมหน่วยในคีย์แล้วไม่พบซ้ำ 41 แถวที่เห็นตอนแรกเป็นรายการคนละหน่วย ไม่ใช่ข้อมูลซ้ำ จึงไม่ลบ,0,ไม่พบคีย์ซ้ำ,12-1-2569,"={COUNTA(raw_import!C2:C250896)-COUNTUNIQUE(ARRAYFORMULA(raw_import!B2:B250896&""|""&raw_import!C2:C250896&""|""&raw_import!D2:D250896&""|""&raw_import!J2:J250896)),COUNTA(clean_import!C2:C250896)-COUNTUNIQUE(ARRAYFORMULA(clean_import!A2:A250896&""|""&clean_import!C2:C250896&""|""&clean_import!E2:E250896&""|""&clean_import!J2:J250896));COUNTA(raw_import!C2:C250896)-COUNTUNIQUE(ARRAYFORMULA(raw_import!B2:B250896&""|""&raw_import!C2:C250896&""|""&raw_import!D2:D250896&""|""&raw_import!J2:J250896&""|""&raw_import!E2:E250896)),COUNTA(clean_import!K2:K250896)-COUNTUNIQUE(clean_import!K2:K250896)}"
+7,ปริมาณ = 0 แต่มีมูลค่า,"COUNTIF(H,0)","5,299 แถว มูลค่ารวมราว 391 ล้านบาท",เก็บไว้ ไม่หารหาราคาต่อหน่วย,"5,299",ไม่แก้ (เก็บไว้),12-1-2569,"={COUNTIF(raw_import!H2:H250896,0),COUNTIF(clean_import!H2:H250896,0);SUMIFS(raw_import!I2:I250896,raw_import!H2:H250896,0),SUMIFS(clean_import!I2:I250896,clean_import!H2:H250896,0)}"
+8,หน่วยปริมาณปนกัน,COUNTUNIQUE คอลัมน์ F,11 หน่วย,ไม่รวมปริมาณข้ามหน่วย ใช้มูลค่าวิเคราะห์,-,ไม่แก้ (เก็บไว้),12-1-2569,"={COUNTUNIQUE(raw_import!E2:E250896),COUNTUNIQUE(clean_import!F2:F250896)}"
+9,ยอดรวมหลังคลีน,SUM,"8,540,762,662,559 บาท",ต้องเท่ากับแถว 2,-,ตรง,12-1-2569,"={SUM(raw_import!I2:I250896),SUM(clean_import!I2:I250896),SUM(clean_import!I2:I250896)-SUM(raw_import!I2:I250896);SUMIFS(raw_import!I2:I250896,raw_import!B2:B250896,1),SUMIFS(clean_import!I2:I250896,clean_import!A2:A250896,1),SUMIFS(clean_import!I2:I250896,clean_import!A2:A250896,1)-SUMIFS(raw_import!I2:I250896,raw_import!B2:B250896,1)}"
