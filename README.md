@@ -7,6 +7,10 @@
 ## Dashboard
 
 ![dashboard_summary.png](images/dashboard_summary.png)
+*เลือก "ทั้งหมด"*
+![dashboard_summary.png](images/dashboard_sea.png)
+*เลือก "ทางเรือ"*
+## ตารางวิเคราะห์
 ![analysis_top10.png](images/analysis_top10.png)
 
 ## ข้อค้นพบสำคัญ
